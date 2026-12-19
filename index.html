@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily Report | Create report</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">✦</span><span>Daily<span class="brand-light">Report</span><small>Simple • Clear • Consistent</small></span></a>
+  <nav><a class="active" href="{{ url_for('index') }}">Create report</a><a href="{{ url_for('reports') }}">Saved reports</a></nav>
+</header>
+<main class="container">
+  <section class="hero">
+    <div><p class="eyebrow">DAILY CHECK-IN</p><h1>Your day, <em>beautifully recorded.</em></h1><p class="sub">Fill in what you did today. Your report will be neatly arranged and ready to share.</p></div>
+    <div class="hero-icon">☀</div>
+  </section>
+  {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+  <form action="{{ url_for('save') }}" method="post" id="reportForm">
+    <section class="panel">
+      <div class="section-head"><span class="step">01</span><div><h2>Personal details</h2><p>A few details to identify your report.</p></div></div>
+      <div class="grid two">
+        <label>Report date <input type="date" name="report_date" value="{{ today }}" required></label>
+        <label>Student name <input name="student_name" placeholder="Enter your full name" required></label>
+        <label>Mentor name <input name="mentor_name" placeholder="e.g. Sujata Ji Bihani Ma'am"></label>
+        <label>Hostel name <input name="hostel_name" placeholder="Enter hostel name"></label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><span class="step">02</span><div><h2>Morning routine</h2><p>How did your day begin?</p></div></div>
+      <div class="grid two">
+        <label>Wake-up time <input type="time" name="wake_up_time"></label>
+        <label>Morning routine <select name="morning_routine"><option value="">Choose an option</option><option>Completed meditation, exercise and morning routine</option><option>Meditation and prayer</option><option>Workout and freshened up</option><option>Got ready for the day</option><option>Rested / Took it easy</option><option>Other (mention in extra activities)</option></select></label>
+        <label>Breakfast <input name="breakfast" placeholder="e.g. Had breakfast at 8:30 AM"></label>
+        <label>Lunch <input name="lunch" placeholder="e.g. Had lunch at 1:30 PM"></label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><span class="step">03</span><div><h2>Classes, office & outside activities</h2><p>Tell us where you went today.</p></div></div>
+      <div class="grid two">
+        <label>Did you attend classes / office / internship?
+          <select name="attendance_type" id="attendanceType">
+            <option value="">Select</option><option>Attended classes</option><option>Went to office</option><option>Went for internship</option><option>Attended a course / training</option><option>Went out for an appointment</option><option>Did not go out</option><option>Holiday / Weekly off</option>
+          </select>
+        </label>
+        <label>Institute / office / place <input name="destination" placeholder="e.g. Office, college or hospital"></label>
+      </div>
+      <div class="hint">You can add more than one activity below, with an optional time.</div>
+      <div id="activityList" class="activity-list">
+        <div class="activity-row"><input type="time" name="activity_time[]" aria-label="Activity time"><input name="activity_text[]" placeholder="e.g. Worked on Tally and prepared salary slips"><button type="button" class="remove" aria-label="Remove activity" onclick="removeActivity(this)">×</button></div>
+      </div>
+      <button type="button" class="add-btn" onclick="addActivity()">＋ Add another activity</button>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><span class="step">04</span><div><h2>Evening & personal time</h2><p>Include learning, family time and your evening routine.</p></div></div>
+      <div class="grid two">
+        <label>Evening activities <textarea name="evening_activities" rows="2" placeholder="e.g. Read a book, attended webinar, studied..."></textarea></label>
+        <label>Dinner <input name="dinner" placeholder="e.g. Had dinner at 8:00 PM"></label>
+        <label>Prayer & hostel attendance <select name="prayer_attendance"><option value="">Choose</option><option>Attended evening prayer and hostel attendance</option><option>Attended prayer</option><option>Gave hostel attendance</option><option>Could not attend (explain in extra notes)</option></select></label>
+        <label>Family / friends time <input name="family_time" placeholder="e.g. Talked with my family"></label>
+        <label>Sleep time <input type="time" name="sleep_time"></label>
+        <label>Extra notes <textarea name="extra_notes" rows="2" placeholder="Anything else you completed today..."></textarea></label>
+      </div>
+      <label class="closing">Closing line <input name="closing_line" value="🙏🏻 Jai Shree Krishna 🙏🏻"></label>
+    </section>
+    <div class="submit-row"><p>Your report is saved in the database when you submit.</p><button class="primary" type="submit">Save & create report <span>→</span></button></div>
+  </form>
+  <footer>Made for mindful daily progress <span>✦</span></footer>
+</main>
+<script>
+function addActivity() {
+  const row = document.createElement('div');
+  row.className = 'activity-row';
+  row.innerHTML = '<input type="time" name="activity_time[]" aria-label="Activity time"><input name="activity_text[]" placeholder="Describe another activity"><button type="button" class="remove" aria-label="Remove activity" onclick="removeActivity(this)">×</button>';
+  document.getElementById('activityList').appendChild(row);
+}
+function removeActivity(button) {
+  const list = document.getElementById('activityList');
+  if (list.children.length > 1) button.parentElement.remove();
+  else { button.parentElement.querySelectorAll('input').forEach(input => input.value = ''); }
+}
+</script>
+</body></html>

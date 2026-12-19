@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Report preview</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="topbar"><a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">✦</span><span>Daily<span class="brand-light">Report</span><small>Simple • Clear • Consistent</small></span></a><nav><a href="{{ url_for('index') }}">Create report</a><a class="active" href="{{ url_for('reports') }}">Saved reports</a></nav></header>
+<main class="container narrow"><section class="hero compact"><div><p class="eyebrow">REPORT CREATED</p><h1>Looking <em>good.</em></h1><p class="sub">Your report has been saved successfully. Copy it and share it on WhatsApp.</p></div><div class="hero-icon">✓</div></section>
+<div class="preview-actions"><a class="back-link" href="{{ url_for('reports') }}">← All saved reports</a><button class="primary" id="copyBtn" onclick="copyReport()">Copy for WhatsApp <span>↗</span></button></div>
+<section class="report-paper"><div class="paper-top"><span>DAILY REPORT</span><span class="paper-star">✦</span></div><pre id="reportText">{{ report_text }}</pre></section>
+<div class="bottom-actions"><button class="secondary" onclick="window.print()">Print report</button><form method="post" action="{{ url_for('delete_report', report_id=report.id) }}" onsubmit="return confirm('Delete this report permanently?')"><button class="delete" type="submit">Delete report</button></form></div>
+<footer>Saved securely in your local database <span>✦</span></footer></main>
+<script>
+async function copyReport() {
+  const text = document.getElementById('reportText').innerText;
+  const btn = document.getElementById('copyBtn');
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.innerHTML = 'Copied! ✓';
+    setTimeout(() => btn.innerHTML = 'Copy for WhatsApp <span>↗</span>', 1800);
+  } catch (e) {
+    const area = document.createElement('textarea'); area.value = text; document.body.appendChild(area);
+    area.select(); document.execCommand('copy'); area.remove();
+    btn.textContent = 'Copied! ✓';
+  }
+}
+</script></body></html>
